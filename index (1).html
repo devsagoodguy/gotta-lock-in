@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>100-Day $1,000 Earning Challenge Tracker</title>
+<style>
+  :root {
+    --bg-overlay: rgba(5, 11, 24, 0.78);
+    --card-bg: rgba(10, 22, 46, 0.86);
+    --card-bg-2: rgba(14, 30, 62, 0.88);
+    --border: rgba(96, 165, 250, 0.24);
+    --sapphire: #1d4ed8;
+    --sapphire-bright: #2563eb;
+    --navy-btn: #0f295a;
+    --cyan: #38bdf8;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --success: #22c55e;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+
+  body {
+    background-color: #050b18;
+    background-image: radial-gradient(circle at top right, #102a5c 0%, #050b18 65%);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: var(--text-main);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: var(--bg-overlay);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 20px 16px 56px;
+  }
+
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .brand h1 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .brand p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .top-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tabs {
+    display: inline-flex;
+    background: rgba(8, 17, 36, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .tab-btn {
+    background: transparent;
+    color: var(--text-muted);
+    border: none;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--sapphire-bright), var(--navy-btn));
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+  }
+
+  .swipe-container {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+
+  .swipe-container::-webkit-scrollbar {
+    display: none;
+  }
+
+  .page {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    padding-right: 4px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  .stat-label {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-top: 6px;
+    color: #ffffff;
+  }
+
+  .stat-sub {
+    font-size: 0.78rem;
+    color: var(--cyan);
+    margin-top: 4px;
+  }
+
+  .progress-wrap {
+    margin-bottom: 16px;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+    color: var(--text-muted);
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 12px;
+    background: rgba(5, 13, 29, 0.95);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--sapphire-bright), var(--cyan));
+    border-radius: 999px;
+    transition: width 0.35s ease;
+  }
+
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-top: 14px;
+  }
+
+  .btn {
+    background: linear-gradient(135deg, #173b7a, #0b1d40);
+    border: 1px solid rgba(96, 165, 250, 0.45);
+    color: #ffffff;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .btn:hover {
+    background: linear-gradient(135deg, #1e4ca1, #0f295a);
+    border-color: var(--cyan);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-mark-next {
+    background: linear-gradient(135deg, #123570, #081733);
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    color: #e0f2fe;
+    box-shadow: 0 4px 16px rgba(15, 41, 90, 0.55);
+  }
+
+  .btn-filter {
+    background: rgba(11, 27, 61, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: var(--text-muted);
+    padding: 7px 12px;
+    font-size: 0.82rem;
+  }
+
+  .btn-filter.active {
+    background: linear-gradient(135deg, #183e82, #0d224a);
+    border-color: var(--cyan);
+    color: #ffffff;
+  }
+
+  .btn-danger {
+    background: rgba(127, 29, 29, 0.35);
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    color: #fecaca;
+  }
+
+  input[type="number"],
+  input[type="text"] {
+    background: rgba(5, 13, 29, 0.9);
+    border: 1px solid var(--border);
+    color: var(--text-main);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.88rem;
+    outline: none;
+  }
+
+  input:focus {
+    border-color: var(--cyan);
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .milestones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .milestone {
+    background: rgba(6, 15, 34, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 12px;
+    padding: 11px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .milestone.done {
+    background: rgba(19, 54, 115, 0.65);
+    border-color: var(--cyan);
+  }
+
+  .milestone.next-up {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.35);
+  }
+
+  .milestone-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .milestone-amt {
+    font-size: 1.02rem;
+    font-weight: 700;
+    margin-top: 5px;
+    color: #ffffff;
+  }
+
+  .milestone-status {
+    font-size: 0.74rem;
+    margin-top: 4px;
+    color: var(--cyan);
+  }
+
+  .log-list {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+
+  .log-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(6, 15, 34, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+  }
+
+  .todo-form {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    margin-bottom: 14px;
+  }
+
+  .todo-form input {
+    flex: 1;
+  }
+
+  .todo-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: rgba(6, 15, 34, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 11px;
+    padding: 11px 13px;
+    margin-bottom: 8px;
+  }
+
+  .todo-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+
+  .todo-text.completed {
+    text-decoration: line-through;
+    color: var(--text-muted);
+  }
+
+  .section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #f8fafc;
+  }
+
+  .muted {
+    color: var(--text-muted);
+    font-size: 0.83rem;
+    margin-top: 4px;
+  }
+
+  .footer-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  #wallpaperInput {
+    display: none;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="top-bar">
+    <div class="brand">
+      <h1>100-Day $1,000 Earning Challenge</h1>
+      <p>50 milestones ($20 each) • 2-5 day cadence • Custom wallpaper</p>
+    </div>
+
+    <div class="top-controls">
+      <label class="btn" for="wallpaperInput">Wallpaper</label>
+      <button class="btn" id="clearWallpaperBtn" onclick="clearWallpaper()" style="display: none;">Reset BG</button>
+      <input type="file" id="wallpaperInput" accept="image/*" onchange="handleWallpaperUpload(event)" />
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tabTracker" onclick="goToPage(0)">Tracker</button>
+        <button class="tab-btn" id="tabTodo" onclick="goToPage(1)">Gotta Do This</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="swipe-container" id="swipeContainer">
+    <!-- Page 1: Earning Tracker -->
+    <section class="page">
+      <div class="stats-grid">
+        <div class="card">
+          <div class="stat-label">Total Earned</div>
+          <div class="stat-value" id="totalEarned">$0</div>
+          <div class="stat-sub" id="remainingText">$1,000 remaining</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Challenge Day</div>
+          <div class="stat-value" id="dayCounter">Day 1 / 100</div>
+          <div class="stat-sub" id="paceText">Pace: $10/day target</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">50-Milestone Progress</div>
+          <div class="stat-value" id="milestoneCount">0 / 50</div>
+          <div class="stat-sub" id="nextMilestoneHint">Next: Milestone #1 ($20)</div>
+        </div>
+      </div>
+
+      <div class="card progress-wrap">
+        <div class="progress-header">
+          <span>Overall Progress toward $1,000</span>
+          <span id="percentText">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="controls-row">
+          <button class="btn btn-mark-next" id="markNextBtn" onclick="markNextMilestone()">Mark Next (+$20)</button>
+          <input type="number" id="customAmount" placeholder="Custom $" min="1" step="1" style="width: 115px;" />
+          <input type="text" id="customNote" placeholder="Note / source (optional)" style="flex: 1; min-width: 150px;" />
+          <button class="btn" onclick="addCustomEarnings()">Add Entry</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 16px;">
+        <div class="section-head">
+          <div>
+            <div class="section-title">50 Milestones ($20 Each = $1,000)</div>
+            <div class="muted">Click any milestone card to toggle completion.</div>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <button class="btn btn-filter active" id="filterAll" onclick="setFilter('all')">All (50)</button>
+          <button class="btn btn-filter" id="filterPending" onclick="setFilter('pending')">Pending</button>
+          <button class="btn btn-filter" id="filterCompleted" onclick="setFilter('completed')">Completed</button>
+        </div>
+
+        <div class="milestones-grid" id="milestonesGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Recent Earning Logs</div>
+        <div class="log-list" id="logList"></div>
+        <div class="footer-actions">
+          <span class="muted">Saved automatically in browser storage</span>
+          <button class="btn btn-danger" onclick="resetTracker()">Reset Progress</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Page 2: Gotta Do This -->
+    <section class="page">
+      <div class="card">
+        <div class="section-title">Gotta Do This</div>
+        <div class="muted">Tasks and action steps for your 100-day earning challenge.</div>
+
+        <form class="todo-form" onsubmit="addTodo(event)">
+          <input type="text" id="todoInput" placeholder="Add a task you gotta do..." required />
+          <button class="btn btn-mark-next" type="submit">Add Task</button>
+        </form>
+
+        <div id="todoList"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+  const STATE_KEY = "earning_tracker_50m_v2";
+  const WALLPAPER_KEY = "earning_tracker_wallpaper_v2";
+  const GOAL = 1000;
+  const STEP_AMOUNT = 20;
+  const TOTAL_MILESTONES = 50;
+
+  const defaultState = {
+    startDate: new Date().toISOString(),
+    earned: 0,
+    filter: "all",
+    logs: [],
+    todos: [
+      { id: 1, text: "Complete Milestone #1 ($20) within 2-5 days", done: false },
+      { id: 2, text: "Review progress and update next action plan", done: false }
+    ]
+  };
+
+  let state = loadState();
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STATE_KEY);
+      if (!raw) return structuredClone(defaultState);
+      const parsed = JSON.parse(raw);
+      return {
+        startDate: parsed.startDate || new Date().toISOString(),
+        earned: Number(parsed.earned) || 0,
+        filter: ["all", "pending", "completed"].includes(parsed.filter) ? parsed.filter : "all",
+        logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+        todos: Array.isArray(parsed.todos) ? parsed.todos : structuredClone(defaultState.todos)
+      };
+    } catch {
+      return structuredClone(defaultState);
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STATE_KEY, JSON.stringify(state));
+  }
+
+  function applySavedWallpaper() {
+    const saved = localStorage.getItem(WALLPAPER_KEY);
+    const resetBtn = document.getElementById("clearWallpaperBtn");
+    if (saved) {
+      document.body.style.backgroundImage = `url("${saved}")`;
+      resetBtn.style.display = "inline-block";
+    } else {
+      document.body.style.backgroundImage = "radial-gradient(circle at top right, #102a5c 0%, #050b18 65%)";
+      resetBtn.style.display = "none";
+    }
+  }
+
+  function handleWallpaperUpload(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (evt) {
+      try {
+        localStorage.setItem(WALLPAPER_KEY, evt.target.result);
+        applySavedWallpaper();
+      } catch {
+        alert("Wallpaper file is too large for browser storage. Please pick a smaller image.");
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  }
+
+  function clearWallpaper() {
+    localStorage.removeItem(WALLPAPER_KEY);
+    applySavedWallpaper();
+  }
+
+  function getChallengeDay() {
+    const start = new Date(state.startDate).getTime();
+    const diffDays = Math.floor((Date.now() - start) / (1000 * 60 * 60 * 24)) + 1;
+    return Math.min(100, Math.max(1, diffDays));
+  }
+
+  function addEarnings(amount, note) {
+    const val = Number(amount);
+    if (!val || isNaN(val)) return;
+    state.earned = Math.max(0, Math.round((state.earned + val) * 100) / 100);
+    state.logs.unshift({
+      id: Date.now() + Math.random(),
+      amount: val,
+      note: note || "Earning entry",
+      time: new Date().toLocaleString()
+    });
+    saveState();
+    render();
+  }
+
+  function markNextMilestone() {
+    const completedCount = Math.min(TOTAL_MILESTONES, Math.floor(state.earned / STEP_AMOUNT));
+    if (completedCount >= TOTAL_MILESTONES) return;
+    const nextNum = completedCount + 1;
+    const targetTotal = nextNum * STEP_AMOUNT;
+    const delta = Math.max(STEP_AMOUNT, Math.round((targetTotal - state.earned) * 100) / 100);
+    addEarnings(delta, `Milestone #${nextNum} ($${targetTotal})`);
+  }
+
+  function addCustomEarnings() {
+    const amtInput = document.getElementById("customAmount");
+    const noteInput = document.getElementById("customNote");
+    const amount = parseFloat(amtInput.value);
+    if (!amount || amount <= 0) return;
+    addEarnings(amount, noteInput.value.trim() || "Custom earning");
+    amtInput.value = "";
+    noteInput.value = "";
+  }
+
+  function toggleMilestone(index) {
+    const completedCount = Math.floor(state.earned / STEP_AMOUNT);
+    if (index < completedCount) {
+      addEarnings(-STEP_AMOUNT, `Unmarked Milestone #${index + 1}`);
+    } else {
+      const targetTotal = (index + 1) * STEP_AMOUNT;
+      const needed = Math.max(STEP_AMOUNT, Math.round((targetTotal - state.earned) * 100) / 100);
+      addEarnings(needed, `Completed Milestone #${index + 1} ($${targetTotal})`);
+    }
+  }
+
+  function setFilter(nextFilter) {
+    state.filter = nextFilter;
+    saveState();
+    renderMilestones();
+  }
+
+  function resetTracker() {
+    if (!confirm("Reset all earned progress and logs back to $0?")) return;
+    state.startDate = new Date().toISOString();
+    state.earned = 0;
+    state.logs = [];
+    saveState();
+    render();
+  }
+
+  function addTodo(e) {
+    e.preventDefault();
+    const input = document.getElementById("todoInput");
+    const text = input.value.trim();
+    if (!text) return;
+    state.todos.unshift({
+      id: Date.now(),
+      text,
+      done: false
+    });
+    input.value = "";
+    saveState();
+    renderTodos();
+  }
+
+  function toggleTodo(id) {
+    state.todos = state.todos.map(t => (t.id === id ? { ...t, done: !t.done } : t));
+    saveState();
+    renderTodos();
+  }
+
+  function deleteTodo(id) {
+    state.todos = state.todos.filter(t => t.id !== id);
+    saveState();
+    renderTodos();
+  }
+
+  function render() {
+    const earned = state.earned;
+    const remaining = Math.max(0, GOAL - earned);
+    const pct = Math.min(100, Math.round((earned / GOAL) * 100));
+    const completedCount = Math.min(TOTAL_MILESTONES, Math.floor(earned / STEP_AMOUNT));
+    const day = getChallengeDay();
+
+    document.getElementById("totalEarned").textContent = `$${earned.toLocaleString()}`;
+    document.getElementById("remainingText").textContent =
+      earned >= GOAL ? "Goal completed!" : `$${remaining.toLocaleString()} remaining`;
+    document.getElementById("dayCounter").textContent = `Day ${day} / 100`;
+    document.getElementById("milestoneCount").textContent = `${completedCount} / ${TOTAL_MILESTONES}`;
+
+    const nextNum = Math.min(TOTAL_MILESTONES, completedCount + 1);
+    const hintEl = document.getElementById("nextMilestoneHint");
+    const markNextBtn = document.getElementById("markNextBtn");
+    if (completedCount >= TOTAL_MILESTONES) {
+      hintEl.textContent = "All 50 milestones reached!";
+      markNextBtn.textContent = "All 50 Done";
+      markNextBtn.disabled = true;
+    } else {
+      hintEl.textContent = `Next: Milestone #${nextNum} ($${nextNum * STEP_AMOUNT})`;
+      markNextBtn.textContent = `Mark Next (#${nextNum})`;
+      markNextBtn.disabled = false;
+    }
+
+    document.getElementById("percentText").textContent = `${pct}%`;
+    document.getElementById("progressFill").style.width = `${pct}%`;
+
+    const expectedByDay = Math.min(GOAL, day * 10);
+    const diff = earned - expectedByDay;
+    document.getElementById("paceText").textContent =
+      diff >= 0
+        ? `Ahead by $${diff} (Day ${day} target: $${expectedByDay})`
+        : `Behind by $${Math.abs(diff)} (Day ${day} target: $${expectedByDay})`;
+
+    renderMilestones();
+    renderLogs();
+    renderTodos();
+  }
+
+  function renderMilestones() {
+    document.getElementById("filterAll").classList.toggle("active", state.filter === "all");
+    document.getElementById("filterPending").classList.toggle("active", state.filter === "pending");
+    document.getElementById("filterCompleted").classList.toggle("active", state.filter === "completed");
+
+    const completedCount = Math.min(TOTAL_MILESTONES, Math.floor(state.earned / STEP_AMOUNT));
+    const grid = document.getElementById("milestonesGrid");
+    grid.innerHTML = "";
+
+    for (let i = 0; i < TOTAL_MILESTONES; i++) {
+      const isDone = i < completedCount;
+      const isNext = i === completedCount;
+      if (state.filter === "pending" && isDone) continue;
+      if (state.filter === "completed" && !isDone) continue;
+
+      const targetAmt = (i + 1) * STEP_AMOUNT;
+      const startDay = i * 2 + 1;
+      const endDay = Math.min(100, (i + 1) * 2);
+
+      const div = document.createElement("div");
+      div.className = `milestone ${isDone ? "done" : ""} ${isNext ? "next-up" : ""}`;
+      div.onclick = () => toggleMilestone(i);
+      div.innerHTML = `
+        <div class="milestone-top">
+          <span>#${i + 1}</span>
+          <span>+$20</span>
+        </div>
+        <div class="milestone-amt">$${targetAmt}</div>
+        <div class="milestone-status">${isDone ? "Completed" : isNext ? "Next up" : `~Day ${startDay}-${endDay}`}</div>
+      `;
+      grid.appendChild(div);
+    }
+
+    if (!grid.children.length) {
+      grid.innerHTML = `<div class="muted">No milestones in this filter view.</div>`;
+    }
+  }
+
+  function renderLogs() {
+    const logList = document.getElementById("logList");
+    if (!state.logs.length) {
+      logList.innerHTML = `<div class="muted">No logs yet. Click Mark Next to record your first milestone.</div>`;
+      return;
+    }
+
+    logList.innerHTML = state.logs
+      .map(item => {
+        const sign = item.amount >= 0 ? "+" : "-";
+        return `
+          <div class="log-item">
+            <div>
+              <strong>${escapeHtml(item.note)}</strong>
+              <div class="muted" style="margin-top: 2px; font-size: 0.75rem;">${escapeHtml(item.time)}</div>
+            </div>
+            <strong style="color: ${item.amount >= 0 ? "#4ade80" : "#f87171"};">${sign}$${Math.abs(item.amount)}</strong>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function renderTodos() {
+    const list = document.getElementById("todoList");
+    if (!state.todos.length) {
+      list.innerHTML = `<div class="muted">No tasks yet. Add something you gotta do!</div>`;
+      return;
+    }
+    list.innerHTML = state.todos
+      .map(t => `
+        <div class="todo-item">
+          <div class="todo-left" onclick="toggleTodo(${t.id})">
+            <input type="checkbox" ${t.done ? "checked" : ""} onclick="event.stopPropagation(); toggleTodo(${t.id})" />
+            <span class="todo-text ${t.done ? "completed" : ""}">${escapeHtml(t.text)}</span>
+          </div>
+          <button class="btn btn-danger" style="padding: 6px 10px; font-size: 0.78rem;" onclick="deleteTodo(${t.id})">Delete</button>
+        </div>
+      `)
+      .join("");
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function goToPage(index) {
+    const container = document.getElementById("swipeContainer");
+    container.scrollTo({ left: index * container.clientWidth, behavior: "smooth" });
+    document.getElementById("tabTracker").classList.toggle("active", index === 0);
+    document.getElementById("tabTodo").classList.toggle("active", index === 1);
+  }
+
+  document.getElementById("swipeContainer").addEventListener("scroll", (e) => {
+    const el = e.target;
+    const idx = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+    document.getElementById("tabTracker").classList.toggle("active", idx === 0);
+    document.getElementById("tabTodo").classList.toggle("active", idx === 1);
+  });
+
+  applySavedWallpaper();
+  render();
+</script>
+</body>
+</html>
